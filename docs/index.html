@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCSP: Community Cyber Safety Platform (demo)</title>
+<meta name="description" content="Check numbers, report scams and forward scam SMS from any phone. A community service by Skywave Technologies, Zambia.">
+<style>
+  :root {
+    --bg: #f6f3ec; --paper: #fffdf8; --ink: #1c1b17; --quiet: #67645b; --line: #ddd7ca;
+    --green: #1f6b45; --green-soft: #e3efe6; --red: #a8321f; --red-soft: #f7e4df; --amber: #8a5a00; --amber-soft: #f6ecd2;
+    --screen: #c7d6b3; --screen-ink: #1c2812;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  a { color: var(--green); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .banner { background: var(--ink); color: #f6f3ec; font-size: 14px; text-align: center; padding: 8px 16px; }
+  header.top { border-bottom: 1px solid var(--line); background: var(--paper); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { font-weight: 700; letter-spacing: .02em; display: flex; gap: 10px; align-items: center; }
+  .brand .mark { width: 28px; height: 28px; border-radius: 7px; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 15px; }
+  nav a { color: var(--ink); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  nav a:hover { color: var(--green); }
+
+  .hero { padding: 56px 0 24px; }
+  .hero h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(36px, 5vw, 56px); line-height: 1.08; margin: 0 0 16px; max-width: 14ch; }
+  .hero p.lead { font-size: 19px; color: var(--quiet); max-width: 56ch; margin: 0; }
+
+  .demo { display: grid; grid-template-columns: 300px 1fr; gap: 40px; padding: 32px 0 56px; align-items: start; }
+  .demo > * { min-width: 0; }
+  @media (max-width: 860px) { .demo { grid-template-columns: 1fr; } .phone { margin: 0 auto; } nav { display: none; } }
+
+  .phone { width: 280px; background: #26251f; border-radius: 34px; padding: 26px 18px 28px; box-shadow: 0 18px 40px -24px rgba(0,0,0,.6); }
+  .speaker { width: 60px; height: 6px; border-radius: 3px; background: #444; margin: 0 auto 16px; }
+  .screen { background: var(--screen); color: var(--screen-ink); font: 13.5px/1.4 "Courier New", monospace; height: 232px; border-radius: 6px; padding: 10px 11px; white-space: pre-wrap; overflow-y: auto; border: 3px solid #15140f; }
+  .screen .hint { opacity: .65; }
+  .entry { display: flex; gap: 6px; margin-top: 12px; }
+  .entry input { flex: 1; min-width: 0; font-size: 17px; padding: 8px 10px; border-radius: 8px; border: 1px solid #555; background: #ecebe6; }
+  .entry button { border: 0; border-radius: 8px; padding: 0 14px; background: #ecebe6; font-size: 15px; cursor: pointer; }
+  .entry button:disabled, .entry input:disabled { opacity: .45; cursor: default; }
+  .softkeys { display: flex; justify-content: space-between; margin-top: 10px; }
+  .softkeys button { border: 0; border-radius: 8px; padding: 9px 14px; font-size: 14px; cursor: pointer; color: #fff; }
+  .call { background: #2f7d43; } .end { background: #a8321f; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .keypad button { background: #3d3c35; color: #fff; border: 0; border-radius: 12px; padding: 10px 0; font-size: 17px; cursor: pointer; }
+  .keypad button:active { background: #57554c; }
+
+  .side h2 { font-family: Georgia, serif; font-weight: 400; font-size: 26px; margin: 0 0 6px; }
+  .side p.sub { color: var(--quiet); margin: 0 0 18px; }
+  .tries { display: grid; gap: 10px; margin-bottom: 22px; }
+  .try { text-align: left; border: 1px solid var(--line); background: var(--paper); border-radius: 10px; padding: 11px 14px; cursor: pointer; font: inherit; color: var(--ink); }
+  .try:hover { border-color: var(--green); }
+  .try b { display: block; font-size: 15px; }
+  .try span { color: var(--quiet); font-size: 14px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .row { display: flex; gap: 8px; margin: 6px 0 12px; }
+  .row input { flex: 1; min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 15px; background: #fff; }
+  .row button { padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; font: inherit; font-size: 14px; }
+  label { font-size: 13px; color: var(--quiet); }
+  .inbox { max-height: 300px; overflow-y: auto; border-top: 1px solid var(--line); padding-top: 4px; }
+  .msg { padding: 9px 12px; margin: 8px 0; border-radius: 10px; font-size: 14.5px; line-height: 1.4; }
+  .msg.out { background: var(--green-soft); margin-right: 32px; }
+  .msg.in { background: #eeebe3; margin-left: 32px; }
+  .msg small { display: block; color: var(--quiet); font-size: 12px; margin-top: 3px; }
+  .empty { color: var(--quiet); font-size: 14px; }
+
+  section.band { padding: 56px 0; border-top: 1px solid var(--line); }
+  section.band h2 { font-family: Georgia, serif; font-weight: 400; font-size: 32px; margin: 0 0 8px; }
+  section.band p.sub { color: var(--quiet); max-width: 62ch; margin: 0 0 28px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 18px; }
+  .col { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .col h3 { margin: 0 0 6px; font-size: 17px; }
+  .col p { margin: 0; color: var(--quiet); font-size: 15px; }
+  .col .k { font: 13px "Courier New", monospace; background: var(--bg); border-radius: 5px; padding: 1px 6px; color: var(--ink); }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--green-soft); color: var(--green); margin-bottom: 8px; }
+
+  .tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--quiet); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px; border-bottom: 1px solid #ece7dc; vertical-align: top; }
+  .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+  .pill.confirmed { background: var(--red-soft); color: var(--red); }
+  .pill.suspicious, .pill.needs_callback { background: var(--amber-soft); color: var(--amber); }
+  .pill.new, .pill.none { background: #eceae4; color: var(--quiet); }
+  .reset { margin-top: 14px; background: none; border: 0; color: var(--quiet); text-decoration: underline; cursor: pointer; font: inherit; font-size: 14px; padding: 0; }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--quiet); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="banner">Demo only. Everything runs in your browser: no SMS is sent and no report leaves this page.</div>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="mark">C</span> CCSP</div>
+    <nav><a href="#try">Try it</a><a href="#how">How it works</a><a href="#ai">AI scams</a><a href="#behind">Behind the scenes</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Check before you pay.</h1>
+    <p class="lead">A community scam-reporting service for Zambia that works on <strong>any phone</strong>, including basic and feature phones with no data. Check a number, report a scam, or forward a suspicious SMS, and help protect the next person.</p>
+  </section>
+
+  <section class="demo" id="try">
+    <div>
+      <div class="phone" aria-label="Feature phone simulator">
+        <div class="speaker"></div>
+        <div class="screen" id="screen" aria-live="polite"><span class="hint">Press the green button to dial *000#</span></div>
+        <div class="entry">
+          <input id="answer" inputmode="numeric" autocomplete="off" placeholder="Reply" aria-label="Your reply" disabled>
+          <button id="sendBtn" disabled>Send</button>
+        </div>
+        <div class="softkeys">
+          <button class="call" id="dialBtn">Dial *000#</button>
+          <button class="end" id="endBtn">End</button>
+        </div>
+        <div class="keypad" id="keypad"></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <h2>Try it like a feature-phone user</h2>
+      <p class="sub">Dial the demo short code and follow the menus, or send an SMS. The demo starts with some reports already in it.</p>
+      <div class="tries">
+        <button class="try" data-try="check1"><b>Check a reported scam number</b><span>Dial, then 1 English, 1 Check a number, then 0965550001</span></button>
+        <button class="try" data-try="check2"><b>Check a number found in a scam message</b><span>SMS 0775550012 to the service</span></button>
+        <button class="try" data-try="fwd"><b>Forward a scam SMS</b><span>A new version of a known scam is recognised straight away</span></button>
+        <button class="try" data-try="report"><b>Report a "family" voice call</b><span>Dial, then 2 Report a scam, then 3, and answer the questions</span></button>
+      </div>
+      <div class="card">
+        <label for="phone">This phone's number</label>
+        <div class="row"><input id="phone" value="0971234567"><button id="newPhone">New number</button></div>
+        <label for="smsText">Send an SMS to the service: a number, STATUS + case number, HELP, or a scam message</label>
+        <div class="row"><input id="smsText" placeholder="0961234567"><button id="smsBtn">Send SMS</button></div>
+        <div class="inbox" id="inbox"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="how">
+    <h2>How it works</h2>
+    <p class="sub">Every function works over USSD and SMS, so it costs no data and needs no smartphone. Community agents can report for people without a phone.</p>
+    <div class="cols">
+      <div class="col"><span class="tag">USSD option 1, or SMS</span><h3>Check a number</h3><p>Enter a phone number or account before you send money. The answer is <em>scam</em>, <em>suspicious</em> or <em>no reports</em>, on screen and by SMS.</p></div>
+      <div class="col"><span class="tag">USSD option 2</span><h3>Report a scam</h3><p>Five short screens, no typing of long messages. You get a 6-digit case number and clear next steps by SMS straight away.</p></div>
+      <div class="col"><span class="tag">SMS</span><h3>Forward a scam SMS</h3><p>Forward a suspicious message as it is. Messages with the same wording are grouped into one scam campaign.</p></div>
+      <div class="col"><span class="tag">USSD option 3, or <span class="k">STATUS</span></span><h3>Follow your case</h3><p>Only the person who reported can see the case. The team reviews it and sends an evidence summary to take to the bank, mobile money provider or police.</p></div>
+    </div>
+  </section>
+
+  <section class="band" id="ai">
+    <h2>Built for AI-era scams</h2>
+    <p class="sub">AI lets scammers fake familiar voices, write fluent messages in local languages, and send thousands of messages from many SIM cards. The service is designed around that.</p>
+    <div class="cols">
+      <div class="col"><h3>Voice cloning</h3><p>A "call from family asking for money" is its own report type, with advice to hang up, call back on the usual number, and agree a family code word.</p></div>
+      <div class="col"><h3>Scale</h3><p>Forwarded messages are grouped by wording, so one decision covers every number and message in a scam campaign, however many SIM cards it uses.</p></div>
+      <div class="col"><h3>Fake apps, sites and videos</h3><p>Report types for fake apps or websites and for fake video or AI content, with links in forwarded messages recorded for the team.</p></div>
+      <div class="col"><h3>No false certainty</h3><p>The service does not claim to detect AI automatically. Grouping by wording works whoever, or whatever, wrote the message.</p></div>
+    </div>
+  </section>
+
+  <section class="band" id="behind">
+    <h2>Behind the scenes</h2>
+    <p class="sub">What the community triage team sees, updated live as you use the demo above.</p>
+    <div class="tables">
+      <div class="card"><h3 style="margin:0 0 8px;font-size:16px">Reports</h3><table><thead><tr><th>Case</th><th>Type</th><th>Status</th></tr></thead><tbody id="tCases"></tbody></table></div>
+      <div class="card"><h3 style="margin:0 0 8px;font-size:16px">Scam number register</h3><table><thead><tr><th>Number</th><th>Reporters</th><th>Status</th></tr></thead><tbody id="tNumbers"></tbody></table></div>
+      <div class="card"><h3 style="margin:0 0 8px;font-size:16px">Scam message campaigns</h3><table><thead><tr><th>Campaign</th><th>Messages</th><th>Status</th></tr></thead><tbody id="tCampaigns"></tbody></table></div>
+    </div>
+    <button class="reset" id="resetBtn">Reset the demo</button>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">A community service by Skywave Technologies Limited, Zambia &middot; <a href="https://skywavetech.co.zm">skywavetech.co.zm</a> &middot; Demo short code *000# is a placeholder.</div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var SERVICE = "Scam Check", CODE = "*000#", CC = "260", THRESHOLD = 3, MATCH = 0.45, STORE = "ccsp-demo-v1";
+
+  // ---- Texts (same as the platform's English texts) ----------------------
+  var T = {
+    language_menu: "Choose language\n1 English\n2 Ichibemba\n3 Chinyanja\n4 Chitonga\n5 Silozi",
+    main_menu: "{service}\n1 Check a number\n2 Report a scam\n3 Case status\n4 Safety tips\n5 Language",
+    invalid_choice: "Invalid choice.",
+    check_prompt: "Enter the number or account to check\n(e.g. 0971234567):",
+    check_invalid: "That number was not recognised. Please dial {code} and try again.",
+    check_confirmed: "WARNING: {number} has been reported as a SCAM by {count} people. Do NOT send money or share your PIN.",
+    check_suspicious: "CAUTION: {number} has {count} report(s), not yet confirmed. Be careful. Never share your PIN.",
+    check_campaign: "WARNING: {number} has been used in a known scam message. Do NOT send money or share your PIN.",
+    check_none: "No reports for {number}. This does not prove it is safe. Never share your PIN or OTP.",
+    report_type: "What happened?\n1 Mobile money scam\n2 Fake call or SMS\n3 Call from 'family' asking money\n4 Hacked account\n5 More",
+    report_type_more: "What happened?\n1 Threats or blackmail\n2 Fake app or website\n3 Fake video or AI\n4 Other",
+    report_number: "Enter the scammer's number or account.\nEnter 0 if you do not have it.",
+    report_number_invalid: "Number not recognised. Enter it again, or 0 to skip.",
+    report_amount: "How much did you lose (ZMW)?\nEnter 0 if nothing.",
+    report_amount_invalid: "Please enter numbers only, e.g. 500. Enter 0 if nothing.",
+    report_when: "When did it happen?\n1 Today\n2 This week\n3 Earlier",
+    report_consent: "May we share your report with your bank, mobile money provider or police to help you?\n1 Yes\n2 No",
+    report_done: "Report received. Your case number is {ref}. We have sent you an SMS with next steps.",
+    status_prompt: "Enter your 6-digit case number:",
+    status_result: "Case {ref}: {status}.",
+    status_not_found: "Case number not found. Check the number in your SMS.",
+    tips: "Never share your PIN or OTP. Family asking for money by call? Hang up and call back on their usual number. Agree a family code word. Check: {code}",
+    language_saved: "Language saved. Dial {code} again to continue.",
+    status_new: "received, waiting for review",
+    status_needs_callback: "a team member will call you",
+    sms_report_received: "{service}: Case {ref} received. {steps} Status: dial {code} opt 3.",
+    steps_mobile_money: "Call your mobile money provider NOW to block the transaction. Keep the transaction ID.",
+    steps_fake_call_sms: "Do not reply or call back. Do not send money. Block the number.",
+    steps_hacked: "Change your password and PIN now. Warn contacts not to send money if asked from your account.",
+    steps_threat: "Do not pay. Keep all messages as evidence. A trained person will call you.",
+    steps_voice_imperson: "Call them back on the number you know. Voices can be faked. Agree a family code word.",
+    steps_fake_app_web: "Delete the app. Change any PIN or password you entered. Tell your bank or mobile money provider.",
+    steps_fake_video_ai: "Videos and voices can be faked. Do not pay for offers seen online. Real offers do not rush you.",
+    steps_other: "Do not send money or share your PIN. A team member may call you.",
+    sms_check_footer: "Report scams: dial {code}.",
+    fwd_received: "{service}: Thank you. Message recorded. Do not reply, pay or click links in it. Check numbers: {code}",
+    fwd_known_scam: "{service}: Thank you. This matches a KNOWN SCAM. Do not reply, pay or click links. Delete it.",
+    sms_help: "{service}: SMS a number to check it. Forward a scam SMS to us. STATUS + case no. for updates. To report, dial {code}."
+  };
+  function t(key, vals) {
+    vals = vals || {};
+    vals.service = SERVICE; vals.code = CODE;
+    return T[key].replace(/\{(\w+)\}/g, function (_, k) { return vals[k] != null ? vals[k] : ""; });
+  }
+  var LABELS = {
+    mobile_money: "Mobile money scam", fake_call_sms: "Fake call or SMS", voice_imperson: "'Family' voice call",
+    hacked: "Hacked account", threat: "Threats or blackmail", fake_app_web: "Fake app or website",
+    fake_video_ai: "Fake video or AI", other: "Other"
+  };
+  var TYPES = { "1": "mobile_money", "2": "fake_call_sms", "3": "voice_imperson", "4": "hacked" };
+  var TYPES_MORE = { "1": "threat", "2": "fake_app_web", "3": "fake_video_ai", "4": "other" };
+  var WHEN = { "1": "today", "2": "this_week", "3": "earlier" };
+  var LANGS = ["en", "bem", "nya", "toi", "loz"];
+
+  // ---- Phone numbers --------------------------------------------------------
+  function normPhone(raw) {
+    var d = String(raw || "").replace(/\D/g, "");
+    if (d.indexOf("00") === 0) d = d.slice(2);
+    if (d.indexOf(CC) === 0 && d.length === CC.length + 9) return d;
+    if (d.charAt(0) === "0" && d.length === 10) return CC + d.slice(1);
+    if (d.length === 9 && d.charAt(0) !== "0") return CC + d;
+    if (d.length >= 11 && d.length <= 15 && d.charAt(0) !== "0") return d;
+    return null;
+  }
+  function normId(raw) {
+    var p = normPhone(raw); if (p) return p;
+    var c = String(raw || "").replace(/[^0-9A-Za-z]/g, "").toUpperCase();
+    return c.length >= 4 && c.length <= 30 ? c : null;
+  }
+  function local(id) { return id && id.indexOf(CC) === 0 && id.length === CC.length + 9 ? "0" + id.slice(CC.length) : id; }
+
+  // ---- Campaign grouping (same method as the platform) -----------------------
+  var LINK_RE = /(https?:\/\/\S+|www\.\S+|\b[a-z0-9-]+\.(?:com|zm|co|net|org|info|xyz|top|online|site|link|app|live|vip|cc)\b\S*)/gi;
+  var PHONE_RE = /(?<!\w)(\+?\d[\d\s-]{7,15}\d)(?!\w)/g;
+  var AMOUNT_RE = /\b(?:k|zmw|kwacha|mk|mwk)\s?\d[\d,.]*\b|\b\d[\d,.]*\s?(?:kwacha|zmw)\b/gi;
+  function extractNumbers(text) {
+    var out = {}, m; PHONE_RE.lastIndex = 0;
+    while ((m = PHONE_RE.exec(text))) { var p = normPhone(m[1]); if (p) out[p] = 1; }
+    return Object.keys(out).sort();
+  }
+  function normText(text) {
+    var s = text.toLowerCase().replace(LINK_RE, " <link> ").replace(AMOUNT_RE, " <amount> ").replace(PHONE_RE, " <phone> ").replace(/\d+/g, " <n> ");
+    s = s.replace(/\b(dear|hello|hi|mwapoleni|muli bwanji)\s+[a-z']+/g, "$1 <name>");
+    return (s.match(/[a-zÀ-ɏ']+|<[a-z]+>/g) || []).join(" ");
+  }
+  function feats(fp) {
+    var w = fp.split(" ").filter(Boolean), out = {};
+    if (w.length < 3) { w.forEach(function (x) { out[x] = 1; }); return out; }
+    for (var i = 0; i < w.length - 1; i++) out[w[i] + " " + w[i + 1]] = 1;
+    return out;
+  }
+  function sim(a, b) {
+    var ka = Object.keys(a), kb = Object.keys(b); if (!ka.length || !kb.length) return 0;
+    var inter = ka.filter(function (k) { return b[k]; }).length;
+    return inter / (ka.length + kb.length - inter);
+  }
+
+  // ---- Demo state ------------------------------------------------------------
+  var S;
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* storage unavailable: demo still works in memory */ } }
+  function load() {
+    try { var raw = localStorage.getItem(STORE); if (raw) { S = JSON.parse(raw); return; } } catch (e) { /* ignore */ }
+    seed();
+  }
+  function newRef() {
+    var r; do { r = String(100000 + Math.floor(Math.random() * 900000)); } while (S.cases.some(function (c) { return c.ref === r; }));
+    return r;
+  }
+  function addCase(o, quiet) {
+    var c = {
+      ref: newRef(), phone: normPhone(o.phone) || o.phone, category: o.category,
+      suspect: o.suspect ? normId(o.suspect) : null, amount: o.amount || null, when: o.when || "unknown",
+      consent: !!o.consent, status: o.category === "threat" ? "needs_callback" : "new", created: Date.now()
+    };
+    S.cases.unshift(c);
+    if (!quiet) sms(c.phone, "out", t("sms_report_received", { ref: c.ref, steps: t("steps_" + c.category) }));
+    return c;
+  }
+  function addForward(phone, text) {
+    var fp = normText(text), f = feats(fp), best = null, score = 0;
+    S.campaigns.forEach(function (c) { var s = sim(f, feats(c.fp)); if (s > score) { score = s; best = c; } });
+    if (!best || score < MATCH) {
+      best = { id: S.campaigns.length + 1, name: "Unreviewed: " + text.split(/\s+/).slice(0, 7).join(" "), status: "new", fp: fp, count: 0, numbers: [] };
+      S.campaigns.unshift(best);
+    }
+    best.count += 1;
+    extractNumbers(text).forEach(function (n) { if (best.numbers.indexOf(n) < 0) best.numbers.push(n); });
+    return best;
+  }
+  function seed() {
+    S = { subs: {}, cases: [], campaigns: [], sms: {} };
+    ["0971000101", "0961000102", "0771000103"].forEach(function (p, i) {
+      addCase({ phone: p, category: "mobile_money", suspect: "0965550001", amount: ["350", "1200", null][i], when: "this_week", consent: true }, true);
+    });
+    addCase({ phone: "0951000104", category: "fake_call_sms", suspect: "0975550002", when: "today" }, true);
+    addCase({ phone: "0761000105", category: "threat", consent: true }, true);
+    addCase({ phone: "0951000106", category: "voice_imperson", suspect: "0955550003", amount: "2000", when: "today", consent: true }, true);
+    addForward("260971000201", "Dear Mary, you have won K5,000 in the airtime promotion. To claim send K150 fee to 0965550010 now. Offer ends today.");
+    addForward("260971000202", "Dear Peter, you have won K8,000 in the airtime promotion. To claim send K200 fee to 0975550011 now. Offer ends today.");
+    addForward("260971000203", "Hello Grace, you have won K3,500 in the airtime promotion. To claim send K100 fee to 0775550012 now. Offer ends today.");
+    addForward("260971000204", "Your electricity account will be disconnected tonight. Pay arrears at www.power-pay.xyz to avoid disconnection.");
+    var promo = S.campaigns.filter(function (c) { return c.fp.indexOf("airtime promotion") >= 0; })[0];
+    promo.name = "Fake airtime promotion prize"; promo.status = "confirmed";
+    save();
+  }
+
+  // ---- Checks ----------------------------------------------------------------
+  function reporters(id) {
+    var set = {};
+    S.cases.forEach(function (c) { if (c.suspect === id && c.status !== "rejected") set[c.phone] = 1; });
+    return Object.keys(set).length;
+  }
+  function numberStatus(id) {
+    var n = reporters(id);
+    return n >= THRESHOLD ? "confirmed" : n > 0 ? "suspicious" : "none";
+  }
+  function inConfirmedCampaign(id) {
+    return S.campaigns.some(function (c) { return c.status === "confirmed" && c.numbers.indexOf(id) >= 0; });
+  }
+  function checkNumber(raw) {
+    var id = normId(raw);
+    if (!id) return { status: "invalid", text: t("check_invalid") };
+    var st = numberStatus(id), n = reporters(id), num = local(id);
+    if (st === "confirmed") return { status: st, text: t("check_confirmed", { number: num, count: n }) };
+    if (inConfirmedCampaign(id)) return { status: "campaign", text: t("check_campaign", { number: num }) };
+    if (st === "suspicious") return { status: st, text: t("check_suspicious", { number: num, count: n }) };
+    return { status: "none", text: t("check_none", { number: num }) };
+  }
+
+  // ---- SMS -------------------------------------------------------------------
+  function sms(phone, dir, body) {
+    (S.sms[phone] = S.sms[phone] || []).unshift({ dir: dir, body: body, time: new Date().toTimeString().slice(0, 5) });
+  }
+  function inboundSms(phoneRaw, text) {
+    var phone = normPhone(phoneRaw) || phoneRaw;
+    sms(phone, "in", text);
+    var parts = text.trim().split(/\s+/), kw = (parts[0] || "").toUpperCase(), rest = parts.slice(1).join(" ");
+    if (kw === "STATUS") {
+      var ref = rest.replace(/\D/g, ""), c = S.cases.filter(function (x) { return x.ref === ref && x.phone === phone; })[0];
+      sms(phone, "out", c ? t("status_result", { ref: c.ref, status: t("status_" + c.status) }) : t("status_not_found"));
+      return;
+    }
+    var words = (text.match(/[A-Za-z]{2,}/g) || []).length;
+    var forwarded = ["FWD", "FW", "FORWARD"].indexOf(kw) >= 0 || (kw !== "CHECK" && kw !== "HELP" && text.trim().length >= 30 && words >= 4);
+    if (forwarded) {
+      var body = ["FWD", "FW", "FORWARD"].indexOf(kw) >= 0 ? rest : text;
+      var camp = addForward(phone, body);
+      sms(phone, "out", t(camp.status === "confirmed" ? "fwd_known_scam" : "fwd_received"));
+      return;
+    }
+    var target = kw === "CHECK" ? rest : text;
+    if (kw !== "HELP" && normId(target) && /\d{4,}/.test(target)) {
+      var r = checkNumber(target);
+      sms(phone, "out", r.text + " " + t("sms_check_footer"));
+      return;
+    }
+    sms(phone, "out", t("sms_help"));
+  }
+
+  // ---- USSD engine -------------------------------------------------------------
+  var session = null; // { state, data }
+  function ussd(input) {
+    var phone = normPhone(phoneInput.value) || phoneInput.value, v = String(input || "").trim();
+    function cont(state, key, vals) { session.state = state; return { text: t(key, vals), end: false }; }
+    function retry(state, key) { session.state = state; return { text: t("invalid_choice") + "\n" + t(key), end: false }; }
+    function end(text) { session = null; return { text: text, end: true }; }
+    var st = session.state, d = session.data;
+    switch (st) {
+      case "start": return S.subs[phone] ? cont("main", "main_menu") : cont("lang_first", "language_menu");
+      case "lang_first":
+      case "lang":
+        var i = parseInt(v, 10);
+        if (!(i >= 1 && i <= 5)) return retry(st, "language_menu");
+        S.subs[phone] = LANGS[i - 1];
+        return st === "lang_first" ? cont("main", "main_menu") : end(t("language_saved"));
+      case "main":
+        if (v === "1") return cont("check", "check_prompt");
+        if (v === "2") return cont("type", "report_type");
+        if (v === "3") return cont("status", "status_prompt");
+        if (v === "4") { sms(phone, "out", t("tips")); return end(t("tips")); }
+        if (v === "5") return cont("lang", "language_menu");
+        return retry("main", "main_menu");
+      case "check":
+        var r = checkNumber(v);
+        if (r.status !== "invalid") sms(phone, "out", r.text + " " + t("sms_check_footer"));
+        return end(r.text);
+      case "type":
+        if (v === "5") return cont("type_more", "report_type_more");
+        if (!TYPES[v]) return retry("type", "report_type");
+        d.category = TYPES[v]; return cont("number", "report_number");
+      case "type_more":
+        if (!TYPES_MORE[v]) return retry("type_more", "report_type_more");
+        d.category = TYPES_MORE[v]; return cont("number", "report_number");
+      case "number":
+        if (v === "0") d.suspect = null;
+        else if (!normId(v)) return cont("number", "report_number_invalid");
+        else d.suspect = v;
+        return cont("amount", "report_amount");
+      case "amount":
+        var a = parseFloat(v.replace(/,/g, ""));
+        if (isNaN(a) || a < 0 || !/^[\d,.]+$/.test(v)) return cont("amount", "report_amount_invalid");
+        d.amount = a > 0 ? String(a) : null; return cont("when", "report_when");
+      case "when":
+        if (!WHEN[v]) return retry("when", "report_when");
+        d.when = WHEN[v]; return cont("consent", "report_consent");
+      case "consent":
+        if (v !== "1" && v !== "2") return retry("consent", "report_consent");
+        var c = addCase({ phone: phone, category: d.category, suspect: d.suspect, amount: d.amount, when: d.when, consent: v === "1" });
+        return end(t("report_done", { ref: c.ref }));
+      case "status":
+        var ref = v.replace(/\D/g, ""), found = S.cases.filter(function (x) { return x.ref === ref && x.phone === phone; })[0];
+        return end(found ? t("status_result", { ref: found.ref, status: t("status_" + found.status) }) : t("status_not_found"));
+    }
+    return cont("main", "main_menu");
+  }
+
+  // ---- UI ---------------------------------------------------------------------------
+  var screen = document.getElementById("screen"), answer = document.getElementById("answer"),
+      sendBtn = document.getElementById("sendBtn"), phoneInput = document.getElementById("phone");
+  function setActive(on) { answer.disabled = !on; sendBtn.disabled = !on; if (on) answer.focus({ preventScroll: true }); }
+  function show(res) {
+    screen.textContent = res.text + (res.end ? "\n\n[Session ended]" : "");
+    setActive(!res.end); save(); render();
+  }
+  function dial() { session = { state: "start", data: {} }; show(ussd("")); }
+  function reply() { if (!session) return; var v = answer.value; answer.value = ""; show(ussd(v)); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function pill(cls, text) { return '<span class="pill ' + cls + '">' + esc(text) + "</span>"; }
+  function render() {
+    var phone = normPhone(phoneInput.value) || phoneInput.value, msgs = S.sms[phone] || [], box = document.getElementById("inbox");
+    box.innerHTML = msgs.length ? msgs.map(function (m) {
+      return '<div class="msg ' + m.dir + '">' + esc(m.body) + "<small>" + (m.dir === "out" ? "From " + SERVICE : "You sent") + " at " + m.time + "</small></div>";
+    }).join("") : '<p class="empty">No messages on this phone yet.</p>';
+    document.getElementById("tCases").innerHTML = S.cases.slice(0, 8).map(function (c) {
+      var st = c.status === "needs_callback" ? "Needs call-back" : "New";
+      return "<tr><td>#" + c.ref + "</td><td>" + esc(LABELS[c.category]) + (c.suspect ? "<br><small>" + esc(local(c.suspect)) + "</small>" : "") + "</td><td>" + pill(c.status, st) + "</td></tr>";
+    }).join("");
+    var ids = {}; S.cases.forEach(function (c) { if (c.suspect) ids[c.suspect] = 1; });
+    document.getElementById("tNumbers").innerHTML = Object.keys(ids).map(function (id) {
+      var st = numberStatus(id);
+      return "<tr><td>" + esc(local(id)) + "</td><td>" + reporters(id) + "</td><td>" + pill(st, st === "confirmed" ? "Confirmed scam" : "Suspicious") + "</td></tr>";
+    }).join("");
+    document.getElementById("tCampaigns").innerHTML = S.campaigns.map(function (c) {
+      return "<tr><td>" + esc(c.name) + "<br><small>" + c.numbers.length + " number(s) used</small></td><td>" + c.count + "</td><td>" +
+        pill(c.status === "confirmed" ? "confirmed" : "new", c.status === "confirmed" ? "Confirmed scam" : "To review") + "</td></tr>";
+    }).join("");
+  }
+
+  document.getElementById("dialBtn").onclick = dial;
+  document.getElementById("endBtn").onclick = function () { session = null; setActive(false); screen.textContent = "Call ended."; };
+  sendBtn.onclick = reply;
+  answer.addEventListener("keydown", function (e) { if (e.key === "Enter") reply(); });
+  document.getElementById("smsBtn").onclick = function () {
+    var el = document.getElementById("smsText"); if (!el.value.trim()) return;
+    inboundSms(phoneInput.value, el.value); el.value = ""; save(); render();
+  };
+  document.getElementById("smsText").addEventListener("keydown", function (e) { if (e.key === "Enter") document.getElementById("smsBtn").click(); });
+  document.getElementById("newPhone").onclick = function () {
+    var p = ["097", "096", "095", "077", "076"];
+    phoneInput.value = p[Math.floor(Math.random() * p.length)] + String(1000000 + Math.floor(Math.random() * 8999999));
+    session = null; setActive(false); screen.textContent = "Press the green button to dial " + CODE; render();
+  };
+  phoneInput.addEventListener("change", render);
+  document.getElementById("resetBtn").onclick = function () { seed(); session = null; setActive(false); screen.textContent = "Demo reset. Press the green button to dial " + CODE; render(); };
+  document.querySelectorAll(".try").forEach(function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute("data-try"), smsText = document.getElementById("smsText");
+      document.getElementById("try").scrollIntoView({ behavior: "smooth" });
+      if (k === "check1") { dial(); }
+      if (k === "report") { dial(); }
+      if (k === "check2") { inboundSms(phoneInput.value, "0775550012"); save(); render(); }
+      if (k === "fwd") { smsText.value = "Dear Ruth, you have won K6,000 in the airtime promotion. To claim send K120 fee to 0965550099 now. Offer ends today."; smsText.focus({ preventScroll: true }); }
+    };
+  });
+  var pad = document.getElementById("keypad");
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"].forEach(function (k) {
+    var b = document.createElement("button"); b.textContent = k; b.setAttribute("aria-label", "Key " + k);
+    b.onclick = function () { if (!answer.disabled) { answer.value += k; answer.focus({ preventScroll: true }); } };
+    pad.appendChild(b);
+  });
+
+  load(); render();
+})();
+</script>
+</body>
+</html>

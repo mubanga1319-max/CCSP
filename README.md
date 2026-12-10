@@ -2,6 +2,8 @@
 
 This is a community scam-reporting service for Zambia that works on **any phone**: basic and feature phones over USSD and SMS, with no data or smartphone needed. It is built by Skywave Technologies as a community service first. Banks, operators and the police can be connected later.
 
+**Live demo:** https://mubanga1319-max.github.io/CCSP/ is a browser-only version of the phone simulator, built from `docs/`. No SMS is sent and no data leaves the browser.
+
 ## What it does
 
 | For the public (any phone) | For the triage team (web console) |
