@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Evidence summary - case {{ case.reference }}</title>
+<style>
+  body { font-family: Georgia, "Times New Roman", serif; color: #111; max-width: 760px; margin: 32px auto; padding: 0 24px; line-height: 1.45; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .sub { color: #555; margin-top: 0; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid #999; padding-bottom: 4px; margin-top: 28px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid #ddd; font-size: 14px; }
+  th { width: 34%; color: #333; font-weight: 600; }
+  .note { font-size: 13px; color: #444; }
+  .box { border: 1px solid #999; padding: 12px 14px; margin-top: 12px; font-size: 14px; }
+  .noprint { margin-bottom: 20px; }
+  @media print { .noprint { display: none; } body { margin: 0 auto; } }
+</style>
+</head>
+<body>
+<div class="noprint"><button onclick="window.print()">Print or save as PDF</button></div>
+
+<h1>Evidence summary: case {{ case.reference }}</h1>
+<p class="sub">{{ service }} community reporting service &middot; generated {{ generated|date:"j F Y, H:i" }}</p>
+
+<h2>Incident</h2>
+<table>
+  <tr><th>Type</th><td>{{ case.get_category_display }}</td></tr>
+  <tr><th>When it happened</th><td>{{ case.get_when_display }}</td></tr>
+  <tr><th>Reported</th><td>{{ case.created|date:"j F Y, H:i" }} via {{ case.get_channel_display }}</td></tr>
+  <tr><th>Number or account used by the suspect</th><td>{% if suspect %}{{ suspect }}{% else %}Not given{% endif %}</td></tr>
+  <tr><th>Amount lost</th><td>{% if case.amount_lost %}K{{ case.amount_lost|floatformat:2 }}{% else %}None reported{% endif %}</td></tr>
+  <tr><th>Transaction IDs</th><td>{% if case.transaction_ids %}{{ case.transaction_ids|linebreaksbr }}{% else %}Not yet recorded{% endif %}</td></tr>
+  <tr><th>Description</th><td>{% if case.description %}{{ case.description|linebreaksbr }}{% else %}Not yet recorded{% endif %}</td></tr>
+  {% for c in campaigns %}<tr><th>Scam message campaign</th><td>This number also appears in {{ c.message_count }} forwarded message{{ c.message_count|pluralize }} grouped as "{{ c.name }}" ({{ c.get_status_display }})</td></tr>{% endfor %}
+  {% if suspect %}<tr><th>Other reports of this number</th><td>{{ other_reports }} other independent reporter{{ other_reports|pluralize }} (status: {{ case.suspect.get_status_display }})</td></tr>{% endif %}
+</table>
+
+<h2>Person reporting</h2>
+<table>
+  <tr><th>Phone</th><td>{{ reporter }}</td></tr>
+  {% if case.agent %}<tr><th>Filed by community agent</th><td>{{ case.agent.name }}, {{ case.agent.organisation }} ({{ case.agent.district }})</td></tr>{% endif %}
+  <tr><th>Consent to share with bank, operator or police</th><td>{{ case.consent_to_share|yesno:"Yes,No" }}</td></tr>
+</table>
+
+{% if notes %}
+<h2>Notes from the triage team</h2>
+<table>{% for n in notes %}<tr><th>{{ n.created|date:"j M Y H:i" }}{% if n.author %} &middot; {{ n.author.get_full_name|default:n.author.username }}{% endif %}</th><td>{{ n.text|linebreaksbr }}</td></tr>{% endfor %}</table>
+{% endif %}
+
+<h2>Messages with the reporter</h2>
+<table>{% for m in messages_log %}<tr><th>{{ m.created|date:"j M Y H:i" }} &middot; {{ m.get_direction_display }}</th><td>{{ m.body }}</td></tr>{% empty %}<tr><td>None.</td></tr>{% endfor %}</table>
+
+<div class="box">
+  <strong>For the bank, mobile money provider or police:</strong> this summary was prepared by a community reporting service from information the reporter gave. It has not been verified by a court. Please contact the reporter directly on the number above to confirm details. Case reference: <strong>{{ case.reference }}</strong>.
+</div>
+<p class="note">Handle this document as confidential. It contains personal information protected under the Data Protection Act.</p>
+</body>
+</html>

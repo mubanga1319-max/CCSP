@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone simulator | CCSP</title>
+<style>
+  :root { --ink: #1d1d1b; --quiet: #6b6b66; --line: #d6d3cc; --screen: #c9d8b6; --screen-ink: #1f2a14; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #f4f2ee; }
+  header { padding: 16px 24px; border-bottom: 1px solid var(--line); background: #fff; }
+  header h1 { margin: 0; font-size: 18px; }
+  header p { margin: 4px 0 0; color: var(--quiet); font-size: 14px; }
+  main { display: flex; gap: 32px; flex-wrap: wrap; padding: 24px; align-items: flex-start; }
+  .phone { width: 260px; background: #2b2b2b; border-radius: 28px; padding: 22px 18px 26px; box-shadow: 0 2px 0 #111 inset; }
+  .screen { background: var(--screen); color: var(--screen-ink); font-family: "Courier New", monospace; font-size: 13px; line-height: 1.35;
+            height: 210px; border-radius: 6px; padding: 10px; white-space: pre-wrap; overflow-y: auto; border: 3px solid #1a1a1a; }
+  .screen .hint { opacity: .7; }
+  .entry { display: flex; gap: 6px; margin-top: 12px; }
+  .entry input { flex: 1; min-width: 0; font-size: 16px; padding: 8px; border-radius: 6px; border: 1px solid #555; background: #eee; }
+  .softkeys { display: flex; justify-content: space-between; margin-top: 10px; }
+  .softkeys button, .entry button { font-size: 14px; padding: 8px 12px; border-radius: 6px; border: 0; cursor: pointer; }
+  .call { background: #2e7d32; color: #fff; }
+  .end { background: #b42318; color: #fff; }
+  .send { background: #e8e6e1; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .keypad button { background: #444; color: #fff; border: 0; border-radius: 10px; padding: 10px 0; font-size: 16px; cursor: pointer; }
+  .panel { flex: 1; min-width: 300px; max-width: 520px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .panel h2 { font-size: 15px; margin: 0 0 10px; }
+  label { font-size: 13px; color: var(--quiet); display: block; margin-bottom: 4px; }
+  .row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .row input { flex: 1; padding: 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; }
+  .row button { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); background: #f4f2ee; cursor: pointer; }
+  .inbox { border-top: 1px solid var(--line); margin-top: 8px; max-height: 420px; overflow-y: auto; }
+  .msg { padding: 8px 10px; margin: 8px 0; border-radius: 8px; font-size: 14px; line-height: 1.35; }
+  .msg.out { background: #eef3e8; }
+  .msg.in { background: #f1f0ec; text-align: right; }
+  .msg .t { font-size: 11px; color: var(--quiet); margin-top: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Phone simulator</h1>
+  <p>Test the USSD menu and SMS replies exactly as a feature-phone user would see them. Nothing is sent to real phones.</p>
+</header>
+<main>
+  <div>
+    <div class="phone">
+      <div class="screen" id="screen"><span class="hint">Press the green button to dial {{ ussd_code }}</span></div>
+      <div class="entry">
+        <input id="answer" inputmode="numeric" autocomplete="off" placeholder="Reply" disabled>
+        <button class="send" id="sendBtn" disabled>Send</button>
+      </div>
+      <div class="softkeys">
+        <button class="call" id="dialBtn">Dial {{ ussd_code }}</button>
+        <button class="end" id="endBtn">End</button>
+      </div>
+      <div class="keypad" id="keypad"></div>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>This phone</h2>
+    <label for="phone">Phone number</label>
+    <div class="row"><input id="phone" value="0971000001"><button id="newPhone" title="Use a new random number">New number</button></div>
+
+    <h2>SMS</h2>
+    <label for="smsText">Send an SMS to the service (try a phone number, STATUS 123456, or HELP)</label>
+    <div class="row"><input id="smsText" placeholder="0961234567"><button id="smsBtn">Send SMS</button></div>
+    <div class="inbox" id="inbox"></div>
+  </section>
+</main>
+{% csrf_token %}
+<script>
+(function () {
+  const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  const screen = document.getElementById('screen');
+  const answer = document.getElementById('answer');
+  const sendBtn = document.getElementById('sendBtn');
+  const phoneInput = document.getElementById('phone');
+  let sessionId = null;
+
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf }, body: JSON.stringify(body) })
+      .then(r => r.json());
+  }
+  function setActive(on) { answer.disabled = !on; sendBtn.disabled = !on; if (on) answer.focus(); }
+  function show(text, end) {
+    screen.textContent = text;
+    if (end) { sessionId = null; setActive(false); screen.textContent += '\n\n[Session ended]'; }
+    else setActive(true);
+    loadInbox();
+  }
+  function dial() {
+    sessionId = 'sim-' + Date.now() + '-' + Math.floor(Math.random() * 1e6);
+    screen.textContent = 'Connecting...';
+    post('{% url "simulator_ussd" %}', { session_id: sessionId, phone: phoneInput.value, input: '', new: true })
+      .then(r => show(r.message, r.end));
+  }
+  function reply() {
+    if (!sessionId) return;
+    const value = answer.value; answer.value = '';
+    post('{% url "simulator_ussd" %}', { session_id: sessionId, phone: phoneInput.value, input: value, new: false })
+      .then(r => show(r.message, r.end));
+  }
+  function loadInbox() {
+    fetch('{% url "simulator_inbox" %}?phone=' + encodeURIComponent(phoneInput.value)).then(r => r.json()).then(data => {
+      const box = document.getElementById('inbox'); box.innerHTML = '';
+      if (!data.messages.length) { box.innerHTML = '<p style="color:#6b6b66;font-size:14px">No messages yet.</p>'; return; }
+      data.messages.forEach(m => {
+        const div = document.createElement('div'); div.className = 'msg ' + m.direction;
+        div.textContent = m.body;
+        const t = document.createElement('div'); t.className = 't'; t.textContent = (m.direction === 'out' ? 'From service' : 'You sent') + ' at ' + m.time;
+        div.appendChild(t); box.appendChild(div);
+      });
+    });
+  }
+
+  document.getElementById('dialBtn').onclick = dial;
+  document.getElementById('endBtn').onclick = () => { sessionId = null; setActive(false); screen.textContent = 'Call ended.'; };
+  sendBtn.onclick = reply;
+  answer.addEventListener('keydown', e => { if (e.key === 'Enter') reply(); });
+  document.getElementById('smsBtn').onclick = () => {
+    const text = document.getElementById('smsText').value; if (!text) return;
+    post('{% url "simulator_sms" %}', { phone: phoneInput.value, text: text }).then(() => { document.getElementById('smsText').value = ''; loadInbox(); });
+  };
+  document.getElementById('newPhone').onclick = () => {
+    const prefixes = ['097', '096', '095', '077', '076'];
+    phoneInput.value = prefixes[Math.floor(Math.random() * prefixes.length)] + String(Math.floor(1000000 + Math.random() * 8999999));
+    loadInbox();
+  };
+  phoneInput.addEventListener('change', loadInbox);
+
+  const keys = ['1','2','3','4','5','6','7','8','9','*','0','#'];
+  const pad = document.getElementById('keypad');
+  keys.forEach(k => { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { if (!answer.disabled) { answer.value += k; answer.focus(); } }; pad.appendChild(b); });
+  loadInbox();
+})();
+</script>
+</body>
+</html>
