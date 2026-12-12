@@ -1,0 +1,24 @@
+{% extends "public/base.html" %}
+{% block title %}Privacy: {{ service }}{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap prose">
+  <h1>How we handle your information</h1>
+  <p class="lead" style="color:var(--muted);font-size:1.08rem;margin-top:12px">{{ service }} is run by Skywave Technologies Limited as a free community service. We collect only what we need to help you and to warn others.</p>
+  <h2>What we keep</h2>
+  <ul>
+    <li>Your phone number, so we can send you your case number and updates by SMS.</li>
+    <li>What you tell us about the scam: the scammer's number or account, the amount, when it happened and any description.</li>
+    <li>Messages you send us, and the phone numbers and links inside them.</li>
+  </ul>
+  <h2>How we use it</h2>
+  <ul>
+    <li>To help you with your case and send you next steps.</li>
+    <li>To warn others. When someone checks a number, we only say whether it has been reported. We never show who reported it.</li>
+    <li>We share your report with your bank, mobile money provider or the police only if you said yes.</li>
+  </ul>
+  <h2>Where it's stored</h2>
+  <p>On our own servers in Zambia, protected under the Data Protection Act 2021. Only our trained team can see reports.</p>
+  <h2>If your number is listed by mistake</h2>
+  <p>A number is only marked as a scam after several different people report it or our team confirms it. If you believe your number has been listed wrongly, contact Skywave Technologies and we'll review it.</p>
+</div></div>
+{% endblock %}

@@ -102,7 +102,34 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-LOGIN_URL = "/admin/login/"
+# ---------------------------------------------------------------------------
+# Cache: used by the public website's rate limiter. File-based so the limit
+# is shared by all gunicorn workers.
+# ---------------------------------------------------------------------------
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": env("CCSP_CACHE_DIR", str(BASE_DIR / ".cache")),
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Production security. Active automatically when DEBUG is off.
+# ---------------------------------------------------------------------------
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(env("CCSP_HSTS_SECONDS", "31536000"))
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "same-origin"
+    X_FRAME_OPTIONS = "DENY"
+    SILENCED_SYSTEM_CHECKS = [
+        "security.W008",  # Nginx redirects HTTP to HTTPS (deploy/nginx-ccsp.conf)
+        "security.W005",  # HSTS covers this host only; other skywavetech.co.zm hosts are separate
+        "security.W021",  # not submitting to the browser HSTS preload list
+    ]
+SESSION_COOKIE_HTTPONLY = True
 
 # ---------------------------------------------------------------------------
 # Platform settings
@@ -135,6 +162,11 @@ CCSP = {
     # existing scam campaign, and how far back to look for campaigns.
     "CAMPAIGN_MATCH": float(env("CCSP_CAMPAIGN_MATCH", "0.45")),
     "CAMPAIGN_WINDOW_DAYS": int(env("CCSP_CAMPAIGN_WINDOW_DAYS", "90")),
+    # URL path of the staff console's admin (keep it unguessable and restrict
+    # it to your LAN/VPN in Nginx). Must end with "/".
+    "ADMIN_PATH": env("CCSP_ADMIN_PATH", "admin/"),
+    # True when running behind Nginx, so rate limits use the real visitor IP.
+    "TRUST_PROXY": env_bool("CCSP_TRUST_PROXY", False),
     # Minutes of inactivity after which a USSD session is discarded.
     "USSD_SESSION_MINUTES": int(env("CCSP_USSD_SESSION_MINUTES", "5")),
 }
@@ -145,3 +177,5 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "loggers": {"cases": {"handlers": ["console"], "level": "INFO"}},
 }
+
+LOGIN_URL = "/" + CCSP["ADMIN_PATH"] + "login/"

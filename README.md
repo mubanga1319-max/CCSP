@@ -15,6 +15,16 @@ This is a community scam-reporting service for Zambia that works on **any phone*
 | **Community agents** report on behalf of people with no phone or low literacy | Community agent register |
 | Choice of language (English now; Bemba, Nyanja, Tonga, Lozi ready for translation) | Full log of every SMS in and out |
 
+A **public website** at `/` offers the same service to smartphone users:
+
+- check a number;
+- report a scam, including a description and transaction ID;
+- paste a scam message, which joins the campaign grouping;
+- look up a case with the case number and the phone number used to report;
+- read safety advice and the privacy notice.
+
+It warns about confirmed scam campaigns, showing only a summary written by staff. Forms are protected by per-IP rate limits and a hidden honeypot field. The site needs no JavaScript and loads fast on slow connections.
+
 A **phone simulator** at `/simulator/` lets you try every screen as a feature-phone user would, without a real short code. It's useful for demos and agent training.
 
 ## Quick start (development)
@@ -30,6 +40,7 @@ python manage.py runserver
 
 Then open:
 
+- http://127.0.0.1:8000/ for the public website.
 - http://127.0.0.1:8000/simulator/ for the phone simulator. Dial, pick English, and check `0965550001` (a confirmed scam in the demo data).
 - http://127.0.0.1:8000/console/ for the triage dashboard. Log in with your superuser account.
 - http://127.0.0.1:8000/admin/ for the full console.
@@ -141,6 +152,10 @@ python manage.py translation_status --export nya   # lines still to translate, r
 
 Have each language translated **and checked by native speakers**, ideally people from the pilot communities. Safety messages must be exact. Keep `{placeholders}` unchanged and keep screens short. The length tests will fail if a translation is too long.
 
+## Deploying
+
+Step-by-step instructions for a Debian 12 server are in **[deploy/DEPLOY.md](deploy/DEPLOY.md)**: Nginx with HTTPS, a systemd service, PostgreSQL, a firewall, nightly backups, and a one-command update script. The staff console and simulator are limited to your LAN/VPN by Nginx.
+
 ## Production checklist
 
 - [ ] Set every variable in `.env.example`. Settings come from environment variables, so with systemd use `EnvironmentFile=`.
@@ -163,9 +178,14 @@ cases/services.py  Shared logic: checks, reports, SMS sending
 cases/gateways.py  Provider adapters (USSD in, SMS out)
 cases/texts.py     All public wording, by language
 cases/admin.py     Triage console
-cases/templates/   Dashboard, evidence summary, phone simulator
+cases/web.py       Public website views
+cases/forms.py     Public website forms
+cases/ratelimit.py Per-IP limits for public forms
+cases/templates/   Public website, dashboard, evidence summary, phone simulator
+cases/static/      Website styles and self-hosted fonts (OFL)
+deploy/            Debian 12 deployment: systemd, Nginx, deploy and backup scripts
 cases/campaigns.py Scam campaign grouping (forwarded SMS)
-cases/tests.py     36 automated tests
+cases/tests.py     48 automated tests
 ```
 
 ## Not built yet (next steps)

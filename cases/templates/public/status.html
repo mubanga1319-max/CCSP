@@ -1,0 +1,21 @@
+{% extends "public/base.html" %}
+{% block title %}Your case: {{ service }}{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  <h1>Your case</h1>
+  {% if case %}
+  <p class="lead">Case {{ case.reference }}, reported {{ case.created|date:"j F Y" }}</p>
+  <div class="panel"><p style="font-size:1.25rem;color:var(--ink)"><strong>{{ case.status|capfirst }}.</strong></p></div>
+  <div class="actions"><a class="btn secondary" href="{% url 'public_status' %}">Check another case</a></div>
+  {% else %}
+  <p class="lead">Enter your case number and the phone number you reported with. Only you can see your case.</p>
+  {% if not_found %}<div class="form-errors" role="alert">We couldn't find a case with that number and phone. Check both against the SMS we sent you.</div>{% elif form.errors %}<div class="form-errors" role="alert">Some answers need fixing. They're marked below.</div>{% endif %}
+  <form class="stack" method="post" novalidate>
+    {% csrf_token %}{% include "public/_hp.html" %}
+    {% include "public/_field.html" with field=form.reference %}
+    {% include "public/_field.html" with field=form.phone %}
+    <button class="btn" type="submit">Show my case</button>
+  </form>
+  {% endif %}
+</div></div>
+{% endblock %}

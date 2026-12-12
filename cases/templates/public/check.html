@@ -1,0 +1,37 @@
+{% extends "public/base.html" %}
+{% block title %}{% if result %}{{ result.headline }}{% else %}Check a number{% endif %}: {{ service }}{% endblock %}
+{% block content %}
+{% if result %}
+<section class="verdict {{ result.tone }}" aria-live="polite">
+  <div class="wrap">
+    <p class="number">Result for {{ form.cleaned_data.number }}</p>
+    <h1>{{ result.headline }}</h1>
+    <p class="message">{{ result.message }}</p>
+  </div>
+</section>
+<div class="wrap next">
+  {% if result.tone == "danger" %}
+  <h2>What to do now</h2>
+  <ul>
+    <li>Don't send money, and don't share your PIN, OTP or any code sent to your phone.</li>
+    <li>Stop replying. Block the number.</li>
+    <li>If you already sent money, call your mobile money provider or bank now and ask them to block the transaction.</li>
+  </ul>
+  <div class="actions"><a class="btn" href="{% url 'public_report' %}?suspect={{ form.cleaned_data.number|urlencode }}">Report what happened</a><a class="btn secondary" href="{% url 'public_home' %}">Check another number</a></div>
+  {% elif result.tone == "caution" %}
+  <h2>What this means</h2>
+  <p>Someone has reported this number, but our team hasn't confirmed it yet. Treat it with care: don't send money until you're sure who you're dealing with.</p>
+  <div class="actions"><a class="btn" href="{% url 'public_report' %}?suspect={{ form.cleaned_data.number|urlencode }}">Report this number too</a><a class="btn secondary" href="{% url 'public_home' %}">Check another number</a></div>
+  {% else %}
+  <h2>No reports doesn't mean safe</h2>
+  <p>New scam numbers appear every day. If something feels wrong, it probably is: you're asked to pay a fee for a prize, send money urgently, or share a code.</p>
+  <div class="actions"><a class="btn" href="{% url 'public_report' %}?suspect={{ form.cleaned_data.number|urlencode }}">Report this number</a><a class="btn secondary" href="{% url 'public_home' %}">Check another number</a></div>
+  {% endif %}
+</div>
+{% else %}
+<div class="page"><div class="wrap">
+  <h1>Check a number</h1>
+  {% include "public/_check_form.html" %}
+</div></div>
+{% endif %}
+{% endblock %}

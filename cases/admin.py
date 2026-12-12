@@ -228,7 +228,10 @@ class CampaignAdmin(admin.ModelAdmin):
     list_filter = ("status", "ai_suspected")
     search_fields = ("name", "example_text", "notes", "numbers__identifier")
     readonly_fields = ("example_text", "message_count", "first_seen", "last_seen")
-    fields = ("name", "status", "ai_suspected", "notes", "example_text", "message_count", "first_seen", "last_seen")
+    fields = (
+        "name", "status", "ai_suspected", "public_summary", "notes",
+        "example_text", "message_count", "first_seen", "last_seen",
+    )
     inlines = [CampaignNumberInline, ForwardedMessageInline]
     actions = ["confirm_scam", "mark_harmless", "mark_ai_suspected", "merge_selected"]
 

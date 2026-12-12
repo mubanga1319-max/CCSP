@@ -1,0 +1,32 @@
+{% extends "public/base.html" %}
+{% block title %}Stay safe: {{ service }}{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap prose">
+  <h1>Stay safe from scams</h1>
+  <p class="lead" style="color:var(--muted);font-size:1.08rem;margin-top:12px">Scams change quickly, and AI makes them harder to spot. These habits protect you whatever the scam looks like.</p>
+  <h2>Money and codes</h2>
+  <ul>
+    <li>Never share your PIN, OTP or any code sent to your phone. Nobody genuine will ask for it.</li>
+    <li>Check a number before you send money to someone you don't know.</li>
+    <li>A "wrong transfer" call asking you to send money back is almost always a scam. Your provider can reverse a real mistake.</li>
+  </ul>
+  <h2>Calls that sound like someone you know</h2>
+  <ul>
+    <li>AI can copy a voice from a short voice note or video. A familiar voice is no longer proof.</li>
+    <li>If someone calls asking for money urgently, hang up and call them back on the number you already have.</li>
+    <li>Agree a family code word, and ask for it in any emergency call about money.</li>
+  </ul>
+  <h2>Messages, apps and videos</h2>
+  <ul>
+    <li>Scam messages can now be written in perfect English, Bemba or Nyanja. Good spelling doesn't mean it's genuine.</li>
+    <li>Don't install apps or open links sent by people you don't know. Get apps from the official store only.</li>
+    <li>Videos of well-known people promoting investments can be faked. Real offers don't rush you to pay.</li>
+  </ul>
+  <h2>If it already happened</h2>
+  <ul>
+    <li>Call your mobile money provider or bank straight away and ask them to block the transaction.</li>
+    <li>Keep the messages, numbers and transaction IDs.</li>
+    <li><a href="{% url 'public_report' %}">Report it to us</a> to get a case number and help.</li>
+  </ul>
+</div></div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "public/base.html" %}
+{% block title %}Send us a scam message: {{ service }}{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  <h1>Send us a scam message</h1>
+  <p class="lead">Got a suspicious SMS or WhatsApp message? Paste it below. We'll tell you if it matches a scam we already know, and it helps us spot new ones early.</p>
+  {% if form.errors %}<div class="form-errors" role="alert">Some answers need fixing. They're marked below.</div>{% endif %}
+  <form class="stack" method="post" novalidate>
+    {% csrf_token %}{% include "public/_hp.html" %}
+    {% include "public/_field.html" with field=form.text %}
+    {% include "public/_field.html" with field=form.phone %}
+    <button class="btn" type="submit">Send message</button>
+  </form>
+  <p style="margin-top:28px;color:var(--muted)">On a basic phone, forward the message as it is to our SMS number.</p>
+</div></div>
+{% endblock %}

@@ -56,12 +56,16 @@ class Command(BaseCommand):
         from cases.campaigns import record_forwarded_message
         from cases.models import Campaign
 
-        record_forwarded_message("260971000201", "Dear Mary, you have won K5,000 in the MTN promotion. To claim send K150 fee to 0965550010 now. Offer ends today.")
-        record_forwarded_message("260971000202", "Dear Peter, you have won K8,000 in the MTN promotion. To claim send K200 fee to 0975550011 now. Offer ends today.")
-        record_forwarded_message("260971000203", "Hello Grace, you have won K3,500 in the MTN promotion. To claim send K100 fee to 0775550012 now. Offer ends today.")
-        record_forwarded_message("260971000204", "Your ZESCO account will be disconnected tonight. Pay arrears at www.zesco-pay.xyz to avoid disconnection.")
+        record_forwarded_message("260971000201", "Dear Mary, you have won K5,000 in the airtime promotion. To claim send K150 fee to 0965550010 now. Offer ends today.")
+        record_forwarded_message("260971000202", "Dear Peter, you have won K8,000 in the airtime promotion. To claim send K200 fee to 0975550011 now. Offer ends today.")
+        record_forwarded_message("260971000203", "Hello Grace, you have won K3,500 in the airtime promotion. To claim send K100 fee to 0775550012 now. Offer ends today.")
+        record_forwarded_message("260971000204", "Your electricity account will be disconnected tonight. Pay arrears at www.power-pay.xyz to avoid disconnection.")
         promo = Campaign.objects.order_by("first_seen").first()
-        promo.name, promo.status, promo.ai_suspected = "Fake MTN promotion prize", Campaign.Status.CONFIRMED, True
+        promo.name, promo.status, promo.ai_suspected = "Fake airtime promotion prize", Campaign.Status.CONFIRMED, True
+        promo.public_summary = (
+            "An SMS says you have won money in an airtime promotion and asks you to send a small "
+            "fee to claim it. There is no prize. Don't send the fee."
+        )
         promo.save()
 
         self.stdout.write(self.style.SUCCESS(

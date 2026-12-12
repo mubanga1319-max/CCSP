@@ -1,0 +1,8 @@
+<form class="check-form" action="{% url 'public_check' %}" method="get" role="search">
+  <label for="id_number">Phone number or mobile money account</label>
+  <div class="check-row">
+    <input id="id_number" name="number" value="{{ form.number.value|default_if_none:'' }}" inputmode="tel" autocomplete="off" placeholder="0971234567" maxlength="40" required{% if form.number.errors %} aria-invalid="true" aria-describedby="number-error"{% endif %}>
+    <button class="btn" type="submit">Check number</button>
+  </div>
+  {% if form.number.errors %}<ul class="errorlist" id="number-error" style="margin-top:8px">{% for e in form.number.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+</form>

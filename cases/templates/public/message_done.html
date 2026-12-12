@@ -1,0 +1,18 @@
+{% extends "public/base.html" %}
+{% block title %}Message received: {{ service }}{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  {% if known %}
+  <h1>This is a known scam</h1>
+  <div class="panel danger">
+    <p><strong>Don't reply, don't pay and don't click any link in it.</strong> Delete the message and block the number.</p>
+    {% if warning %}<p>{{ warning }}</p>{% endif %}
+  </div>
+  {% else %}
+  <h1>Thank you, we've got it</h1>
+  <p class="lead">Our team will look at it. Until then, treat the message with care.</p>
+  <div class="panel"><p>Don't reply, pay or click links in it until you're sure who sent it. If it asks you to send money, <a href="{% url 'public_home' %}">check the number first</a>.</p></div>
+  {% endif %}
+  <div class="actions"><a class="btn" href="{% url 'public_message' %}">Send another message</a><a class="btn secondary" href="{% url 'public_report' %}">Report a scam that happened to you</a></div>
+</div></div>
+{% endblock %}

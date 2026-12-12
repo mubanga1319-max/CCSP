@@ -1,0 +1,168 @@
+/* Scam Check public website.
+   Brand: Skywave Blue with deep navy ink on cool white. One bold element per
+   page: the dial code on the home page, the verdict band on a check result.
+   Mobile-first; no JavaScript needed anywhere. */
+
+@font-face { font-family: "Poppins"; font-weight: 600; font-display: swap; src: url("fonts/poppins-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 700; font-display: swap; src: url("fonts/poppins-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 400; font-display: swap; src: url("fonts/open-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 600; font-display: swap; src: url("fonts/open-sans-latin-600-normal.woff2") format("woff2"); }
+
+:root {
+  --blue: #0052CC;
+  --blue-deep: #003E9E;
+  --blue-wash: #E8F0FC;
+  --ink: #10223D;
+  --text: #2B3748;
+  --muted: #566274;
+  --line: #D6DEE9;
+  --mist: #F3F6FA;
+  --white: #FFFFFF;
+  --danger: #B42318;
+  --danger-wash: #FDECEA;
+  --caution: #8A5200;
+  --caution-wash: #FFF2D9;
+  --head: "Poppins", "Segoe UI", system-ui, sans-serif;
+  --body: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  --measure: 68ch;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--white); color: var(--text); font: 400 17px/1.6 var(--body); }
+img, svg { max-width: 100%; }
+a { color: var(--blue); text-underline-offset: 3px; }
+a:hover { color: var(--blue-deep); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 2px; }
+
+h1, h2, h3 { font-family: var(--head); color: var(--ink); line-height: 1.15; margin: 0; }
+h1 { font-weight: 700; font-size: clamp(2.1rem, 6.2vw, 3.6rem); letter-spacing: -0.02em; }
+h2 { font-weight: 700; font-size: clamp(1.45rem, 3.4vw, 2rem); letter-spacing: -0.01em; }
+h3 { font-weight: 600; font-size: 1.15rem; }
+p { margin: 0 0 1em; max-width: var(--measure); }
+
+.skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: #fff; padding: 10px 16px; z-index: 10; }
+.skip:focus { left: 12px; top: 12px; }
+
+.wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+
+/* Header */
+.site-head { border-bottom: 1px solid var(--line); }
+.site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+.wordmark { text-decoration: none; color: var(--ink); display: flex; align-items: baseline; gap: 10px; }
+.wordmark strong { font-family: var(--head); font-weight: 700; font-size: 1.3rem; letter-spacing: -0.01em; }
+.wordmark strong span { color: var(--blue); }
+.wordmark small { color: var(--muted); font-size: 0.82rem; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.site-nav a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 6px 0; border-bottom: 2px solid transparent; }
+.site-nav a:hover, .site-nav a[aria-current="page"] { border-bottom-color: var(--blue); color: var(--ink); }
+
+/* Home hero */
+.hero { padding: 48px 0 40px; display: grid; gap: 40px; grid-template-columns: 1fr; }
+@media (min-width: 880px) { .hero { grid-template-columns: 1.25fr 1fr; align-items: end; padding: 72px 0 56px; } }
+.hero .lead { font-size: 1.12rem; color: var(--muted); margin-top: 16px; }
+
+.check-form { margin-top: 28px; }
+.check-form label { display: block; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+.check-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.check-row input { flex: 1 1 240px; min-width: 0; font: 600 1.3rem/1 var(--body); letter-spacing: 0.04em; padding: 16px 18px; border: 2px solid var(--ink); border-radius: 10px; color: var(--ink); background: var(--white); }
+.check-row input::placeholder { color: #9AA5B4; letter-spacing: 0.04em; }
+
+.dial { border-left: 4px solid var(--blue); padding: 6px 0 6px 22px; }
+.dial p { margin: 0; color: var(--muted); }
+.dial .code { display: block; font: 700 clamp(3.6rem, 13vw, 6.4rem)/1 var(--head); color: var(--blue); letter-spacing: 0.02em; margin: 6px 0 10px; }
+.dial .code-label { color: var(--ink); font-weight: 600; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; font: 600 1.05rem/1 var(--body); padding: 18px 26px; border-radius: 10px; border: 2px solid var(--blue); background: var(--blue); color: #fff; text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--blue-deep); border-color: var(--blue-deep); color: #fff; }
+.btn.secondary { background: var(--white); color: var(--blue); }
+.btn.secondary:hover { background: var(--blue-wash); color: var(--blue-deep); }
+
+/* Sections */
+.band { padding: 48px 0; border-top: 1px solid var(--line); }
+.band.tint { background: var(--mist); border-top: 0; }
+.band h2 { margin-bottom: 8px; }
+.band .intro { color: var(--muted); margin-bottom: 24px; }
+
+/* Current scam warnings */
+.warnings { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.warnings li { padding: 18px 0 18px 20px; border-left: 4px solid var(--danger); background: var(--white); margin-bottom: 12px; padding-right: 18px; border-radius: 0 8px 8px 0; }
+.warnings h3 { margin-bottom: 4px; }
+.warnings p { margin: 0 0 4px; }
+.warnings .when { color: var(--muted); font-size: 0.9rem; margin: 0; }
+.empty { color: var(--muted); }
+
+/* Ways to get help */
+.ways { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--line); }
+@media (min-width: 760px) { .ways { grid-template-columns: repeat(3, 1fr); border-top: 0; } .ways a + a { border-left: 1px solid var(--line); } }
+.ways a { display: block; padding: 22px 20px 22px 0; text-decoration: none; color: var(--text); border-bottom: 1px solid var(--line); }
+@media (min-width: 760px) { .ways a { padding: 4px 24px; border-bottom: 0; } .ways a:first-child { padding-left: 0; } }
+.ways h3 { color: var(--blue); margin-bottom: 6px; }
+.ways a:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+.ways p { margin: 0; color: var(--muted); }
+
+/* Safety rules */
+.rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .rules { grid-template-columns: 1fr 1fr; gap: 22px 40px; } }
+.rules li { padding-left: 18px; border-left: 2px solid var(--line); }
+.rules strong { display: block; font-family: var(--head); font-weight: 600; color: var(--ink); font-size: 1.05rem; margin-bottom: 2px; }
+
+/* Verdict (check result) */
+.verdict { padding: 40px 0 44px; color: var(--ink); }
+.verdict.danger { background: var(--danger-wash); border-top: 6px solid var(--danger); }
+.verdict.caution { background: var(--caution-wash); border-top: 6px solid var(--caution); }
+.verdict.neutral { background: var(--mist); border-top: 6px solid var(--muted); }
+.verdict .number { font: 600 1.05rem/1.2 var(--body); color: var(--muted); margin: 0 0 10px; }
+.verdict h1 { font-size: clamp(2.2rem, 7vw, 4rem); }
+.verdict.danger h1 { color: var(--danger); }
+.verdict.caution h1 { color: var(--caution); }
+.verdict .message { font-size: 1.15rem; margin: 16px 0 0; }
+.next { padding-top: 36px; padding-bottom: 8px; }
+.next ul { padding-left: 1.2em; margin: 0 0 1em; }
+.next li { margin-bottom: 6px; max-width: var(--measure); }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0 36px; }
+
+/* Forms */
+.page { padding: 40px 0 56px; }
+.page > .wrap > p.lead { color: var(--muted); font-size: 1.08rem; margin-top: 12px; }
+form.stack { max-width: 640px; margin-top: 28px; }
+.field { margin-bottom: 26px; }
+.field > label, fieldset legend { display: block; font-weight: 600; color: var(--ink); margin-bottom: 6px; font-size: 1rem; }
+.field .help { color: var(--muted); font-size: 0.92rem; margin: -2px 0 8px; }
+.field input[type=text], .field input[type=tel], .field input[type=number], .field textarea {
+  width: 100%; font: 400 1.05rem/1.4 var(--body); color: var(--ink); padding: 13px 14px; border: 1.5px solid #9DA9B9; border-radius: 8px; background: var(--white);
+}
+.field input:focus, .field textarea:focus { border-color: var(--blue); outline: 3px solid var(--blue-wash); outline-offset: 0; }
+fieldset { border: 0; padding: 0; margin: 0; }
+.choices { display: grid; gap: 8px; }
+.choices label { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 8px; cursor: pointer; font-weight: 400; color: var(--text); }
+.choices label:hover { border-color: #9DA9B9; }
+.choices input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--blue); flex: none; }
+.choices label:has(input:checked) { border-color: var(--blue); background: var(--blue-wash); }
+.inline-choices { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.field > .checkbox, .checkbox { display: flex; margin: 0; font-size: 1rem; gap: 12px; align-items: flex-start; font-weight: 400; color: var(--text); }
+.checkbox input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--blue); flex: none; }
+.errorlist { list-style: none; padding: 0; margin: 0 0 8px; color: var(--danger); font-weight: 600; font-size: 0.95rem; }
+.form-errors { background: var(--danger-wash); border-left: 4px solid var(--danger); padding: 12px 16px; margin: 20px 0 0; max-width: 640px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Confirmation */
+.done-ref { font: 700 clamp(2.6rem, 10vw, 4.4rem)/1 var(--head); color: var(--blue); letter-spacing: 0.06em; margin: 10px 0 16px; }
+.panel { border-left: 4px solid var(--blue); background: var(--mist); padding: 18px 22px; border-radius: 0 8px 8px 0; margin: 24px 0; max-width: 720px; }
+.panel.danger { border-left-color: var(--danger); background: var(--danger-wash); }
+.panel p:last-child { margin-bottom: 0; }
+
+/* Prose pages */
+.prose h2 { margin: 36px 0 10px; font-size: 1.4rem; }
+.prose ul { padding-left: 1.2em; max-width: var(--measure); }
+.prose li { margin-bottom: 8px; }
+
+/* Footer */
+.site-foot { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 0.92rem; }
+.site-foot .wrap { display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }
+.site-foot p { margin: 0; }
+.site-foot nav { display: flex; gap: 20px; flex-wrap: wrap; }
+.site-foot a { color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }

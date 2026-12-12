@@ -1,0 +1,59 @@
+{% extends "public/base.html" %}
+{% block content %}
+<div class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <h1 id="hero-title">Someone asking you to send money? Check the number first.</h1>
+      <p class="lead">We keep a list of numbers and accounts that people in Zambia have reported for scams. Checking is free and takes a few seconds.</p>
+      {% include "public/_check_form.html" %}
+    </div>
+    <aside class="dial" aria-label="Use any phone">
+      <p class="code-label">No smartphone or no data?</p>
+      <span class="code">{{ ussd_code }}</span>
+      <p>Dial from any phone to check a number, report a scam or follow your case. It works without data.</p>
+    </aside>
+  </section>
+</div>
+
+<section class="band tint" aria-labelledby="warnings-title">
+  <div class="wrap">
+    <h2 id="warnings-title">Scams going around now</h2>
+    <p class="intro">Messages our team has confirmed as scams. If you get one like these, don't reply, don't pay and don't click any link.</p>
+    {% if warnings %}
+    <ul class="warnings">
+      {% for w in warnings %}
+      <li><h3>{{ w.name }}</h3><p>{{ w.public_summary }}</p><p class="when">Last reported {{ w.last_seen|timesince }} ago</p></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No confirmed scam campaigns right now. If you get a suspicious message, <a href="{% url 'public_message' %}">send it to us</a>.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="band" aria-labelledby="help-title">
+  <div class="wrap">
+    <h2 id="help-title">Other ways we can help</h2>
+    <p class="intro">Every report helps protect the next person who gets the same call or message.</p>
+    <div class="ways">
+      <a href="{% url 'public_report' %}"><h3>Report a scam</h3><p>Tell us what happened. You get a case number and clear next steps by SMS straight away.</p></a>
+      <a href="{% url 'public_message' %}"><h3>Send us a scam message</h3><p>Paste a suspicious SMS or WhatsApp message. We'll tell you if it matches a known scam.</p></a>
+      <a href="{% url 'public_status' %}"><h3>Check your case</h3><p>See what's happening with a report you made, using your case number.</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="rules-title">
+  <div class="wrap">
+    <h2 id="rules-title">Before you send money</h2>
+    <p class="intro">Scammers now use AI to copy voices and write convincing messages in our languages. These rules still work.</p>
+    <ul class="rules">
+      <li><strong>Never share your PIN or OTP</strong>Real agents, banks and mobile money providers never ask for it.</li>
+      <li><strong>Call back on the number you know</strong>If "family" calls asking for money, hang up and call them back on their usual number. Voices can be faked.</li>
+      <li><strong>Agree a family code word</strong>A word only your family knows. Ask for it in any emergency call about money.</li>
+      <li><strong>Real offers don't rush you</strong>Prizes you didn't enter, urgent fees and "wrong transfers" are almost always scams.</li>
+    </ul>
+    <p style="margin-top:24px"><a href="{% url 'public_safety' %}">More ways to stay safe</a></p>
+  </div>
+</section>
+{% endblock %}

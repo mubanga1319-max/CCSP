@@ -1,0 +1,8 @@
+{% extends "public/base.html" %}
+{% block title %}Please wait: {{ service }}{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  <h1>Too many requests</h1>
+  <p class="lead">This connection has made a lot of requests in a short time. Please try again in an hour, or dial {{ ussd_code }} from your phone.</p>
+</div></div>
+{% endblock %}

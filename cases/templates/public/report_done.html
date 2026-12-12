@@ -1,0 +1,20 @@
+{% extends "public/base.html" %}
+{% block title %}Report sent: {{ service }}{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  {% if reference %}
+  <h1>Report sent</h1>
+  <p class="lead">Your case number is</p>
+  <p class="done-ref">{{ reference }}</p>
+  <p>We've sent it to you by SMS with what to do next. Keep that SMS: you need the case number to follow your case.</p>
+  {% else %}
+  <h1>Report sent</h1>
+  <p class="lead">Thank you. Your case number and next steps are in the SMS we sent you.</p>
+  {% endif %}
+  <div class="panel">
+    <p><strong>If you sent money,</strong> call your mobile money provider or bank now and ask them to block the transaction. Have the transaction ID ready.</p>
+    <p>Our team reviews every report. If you said yes to sharing, we can prepare a summary for your bank, provider or the police.</p>
+  </div>
+  <div class="actions"><a class="btn" href="{% url 'public_status' %}">Check your case later</a><a class="btn secondary" href="{% url 'public_home' %}">Back to the start</a></div>
+</div></div>
+{% endblock %}

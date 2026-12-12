@@ -1,0 +1,30 @@
+{% extends "public/base.html" %}
+{% block title %}Report a scam: {{ service }}{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  <h1>Report a scam</h1>
+  <p class="lead">It takes about two minutes. You'll get a case number by SMS, with what to do next.</p>
+  {% if form.errors %}<div class="form-errors" role="alert">Some answers need fixing. They're marked below.</div>{% endif %}
+  <form class="stack" method="post" novalidate>
+    {% csrf_token %}{% include "public/_hp.html" %}
+    <fieldset class="field">
+      <legend>{{ form.category.label }}</legend>
+      {{ form.category.errors }}
+      <div class="choices">{% for radio in form.category %}<label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
+    </fieldset>
+    {% include "public/_field.html" with field=form.suspect %}
+    {% include "public/_field.html" with field=form.amount %}
+    <fieldset class="field">
+      <legend>{{ form.when.label }}</legend>
+      {{ form.when.errors }}
+      <div class="choices inline-choices">{% for radio in form.when %}<label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
+    </fieldset>
+    {% include "public/_field.html" with field=form.description %}
+    {% include "public/_field.html" with field=form.transaction_ids %}
+    {% include "public/_field.html" with field=form.phone %}
+    <div class="field"><label class="checkbox">{{ form.consent }}<span>{{ form.consent.label }}</span></label></div>
+    <button class="btn" type="submit">Send report</button>
+    <p class="help" style="margin-top:14px;color:var(--muted)">We use your report to help you and to warn others. See <a href="{% url 'public_privacy' %}">how we handle your information</a>.</p>
+  </form>
+</div></div>
+{% endblock %}

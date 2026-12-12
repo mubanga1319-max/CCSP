@@ -358,3 +358,94 @@ class CampaignTests(TestCase):
         self.client.post(reverse("admin:cases_campaign_changelist"), {"action": "confirm_scam", "_selected_action": [c.pk]})
         c.refresh_from_db()
         self.assertEqual(c.status, Campaign.Status.CONFIRMED)
+
+
+class PublicWebsiteTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def test_home_shows_check_form_and_dial_code(self):
+        r = self.client.get(reverse("public_home"))
+        self.assertContains(r, 'name="number"')
+        self.assertContains(r, "*000#")
+        self.assertContains(r, "No confirmed scam campaigns right now")
+
+    def test_check_confirmed_number(self):
+        for p in ["0971000001", "0971000002", "0971000003"]:
+            create_case(reporter_phone=p, category=Case.Category.MOBILE_MONEY, suspect_raw="0965550001", send_confirmation=False)
+        r = self.client.get(reverse("public_check"), {"number": "0965550001"})
+        self.assertContains(r, "Reported as a scam")
+        self.assertContains(r, 'class="verdict danger"')
+
+    def test_check_unknown_and_invalid(self):
+        r = self.client.get(reverse("public_check"), {"number": "0960000000"})
+        self.assertContains(r, "No reports yet")
+        r = self.client.get(reverse("public_check"), {"number": "x"})
+        self.assertContains(r, "Enter a phone number like")
+
+    def test_report_creates_web_case_and_sms(self):
+        r = self.client.post(reverse("public_report"), {
+            "category": "voice_imperson", "suspect": "0965550001", "amount": "1500", "when": "today",
+            "description": "Sounded like my son", "transaction_ids": "MP123ABC", "phone": "0971000001", "consent": "on",
+        }, follow=True)
+        case = Case.objects.get()
+        self.assertContains(r, case.reference)
+        self.assertEqual(case.channel, Channel.WEB)
+        self.assertEqual(case.transaction_ids, "MP123ABC")
+        self.assertEqual(case.reporter_phone, "260971000001")
+        self.assertTrue(case.consent_to_share)
+        self.assertTrue(Message.objects.filter(case=case, direction="out").exists())
+
+    def test_report_validation(self):
+        r = self.client.post(reverse("public_report"), {"category": "other", "when": "today", "phone": "12"})
+        self.assertContains(r, "Enter a phone number we can recognise")
+        self.assertEqual(Case.objects.count(), 0)
+
+    def test_honeypot_blocks_bots(self):
+        self.client.post(reverse("public_report"), {
+            "category": "other", "when": "today", "phone": "0971000001", "website": "http://spam",
+        })
+        self.assertEqual(Case.objects.count(), 0)
+
+    def test_report_prefills_suspect(self):
+        r = self.client.get(reverse("public_report"), {"suspect": "0965550001"})
+        self.assertContains(r, 'value="0965550001"')
+
+    def test_message_matches_confirmed_campaign(self):
+        from .campaigns import record_forwarded_message
+        from .models import Campaign
+        text = "Dear Mary, you have won K5,000 in the airtime promotion. Send K150 fee to 0965550010 now."
+        record_forwarded_message("260971000201", text)
+        Campaign.objects.update(status=Campaign.Status.CONFIRMED, name="Fake prize", public_summary="Fake prize SMS asking for a fee.")
+        r = self.client.post(reverse("public_message"), {"text": text.replace("Mary", "John")})
+        self.assertContains(r, "This is a known scam")
+        self.assertContains(r, "Fake prize SMS asking for a fee.")
+        home = self.client.get(reverse("public_home"))
+        self.assertContains(home, "Fake prize SMS asking for a fee.")
+
+    def test_campaign_without_public_summary_not_shown(self):
+        from .campaigns import record_forwarded_message
+        from .models import Campaign
+        record_forwarded_message("260971000201", "Dear Mary, you have won a prize, send the fee to 0965550010 today please.")
+        Campaign.objects.update(status=Campaign.Status.CONFIRMED)
+        self.assertNotContains(self.client.get(reverse("public_home")), "Dear Mary")
+
+    def test_status_only_with_matching_phone(self):
+        case = create_case(reporter_phone="0971000001", category=Case.Category.OTHER, send_confirmation=False)
+        r = self.client.post(reverse("public_status"), {"reference": case.reference, "phone": "0971000001"})
+        self.assertContains(r, "Received, waiting for review")
+        r = self.client.post(reverse("public_status"), {"reference": case.reference, "phone": "0971000002"})
+        self.assertContains(r, "find a case with that number and phone")
+
+    def test_rate_limit(self):
+        from django.conf import settings
+        for _ in range(10):
+            self.client.post(reverse("public_report"), {"category": "other", "when": "today", "phone": "0971000001"})
+        r = self.client.post(reverse("public_report"), {"category": "other", "when": "today", "phone": "0971000001"})
+        self.assertEqual(r.status_code, 429)
+        self.assertEqual(Case.objects.count(), 10)
+
+    def test_static_pages(self):
+        for name in ["public_safety", "public_privacy", "public_status", "public_message", "public_report"]:
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)

@@ -263,6 +263,11 @@ class Campaign(models.Model):
         default=False, help_text="Staff judgement that the wording or volume suggests AI-generated messages"
     )
     notes = models.TextField(blank=True)
+    public_summary = models.TextField(
+        blank=True,
+        help_text="Plain-language warning shown on the public website once the campaign is confirmed. "
+        "Write it yourself; never paste a forwarded message, which may contain a real person's name.",
+    )
     first_seen = models.DateTimeField(auto_now_add=True)
     last_seen = models.DateTimeField(default=timezone.now)
     message_count = models.PositiveIntegerField(default=0)
